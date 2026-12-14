@@ -1,0 +1,22 @@
+# Python 缓存与编译文件
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# PyTorch 预训练权重（默认下载到用户目录，此处双保险，避免误传大文件）
+*.pth
+torch_cache/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+
+# 日志与临时文件
+*.log
+*.tmp
