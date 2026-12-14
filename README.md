@@ -51,4 +51,24 @@ python src/main.py
 
 ## 结果展示
 
-<!-- 结果截图将在程序跑通后补充 -->
+以下结果中，红色矩形框为 Faster R-CNN 的目标检测结果（含类别与置信度），蓝色半透明区域为 DeepLabV3 输出的人物分割掩码。
+
+**图 1｜街拍场景**：检测到 person（1.00）、backpack（0.95）
+
+<img src="results/01_result.jpg" width="360"/>
+
+**图 2｜干净走廊场景**：检测到 person（1.00）、handbag（0.82）
+
+<img src="results/02_result.jpg" width="360"/>
+
+**图 3｜俯拍场景**：检测到 person（1.00）
+
+<img src="results/03_result.jpg" width="360"/>
+
+**图 4｜纯白棚拍场景**：检测到 person（1.00）、tie（0.94）、chair（0.86）
+
+<img src="results/04_result.jpg" width="360"/>
+
+**图 5｜多人户外场景**：检测到 8 个 person
+
+<img src="results/05_result.jpg" width="520"/>
