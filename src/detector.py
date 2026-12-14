@@ -47,9 +47,13 @@ if __name__ == "__main__":
     model, categories = load_detector(device)
 
     image_path = PROJECT_ROOT / "examples" / "01.jpg"
-    boxes, labels, scores = detect(model, image_path, device)
 
-    print(f"图片：{image_path.name}，共检测到 {len(boxes)} 个目标（置信度阈值 0.5）：")
-    for box, label, score in zip(boxes, labels, scores):
-        x1, y1, x2, y2 = [round(v, 1) for v in box.tolist()]
-        print(f"  {categories[label]:<12} 置信度 {score:.3f}  框 [{x1}, {y1}, {x2}, {y2}]")
+    # 用不同置信度阈值分别检测，观察阈值对结果的影响
+    for threshold in [0.5, 0.7, 0.95]:
+        boxes, labels, scores = detect(
+            model, image_path, device, score_threshold=threshold
+        )
+        print(f"\n阈值 {threshold}：保留 {len(boxes)} 个目标")
+        for box, label, score in zip(boxes, labels, scores):
+            x1, y1, x2, y2 = [round(v, 1) for v in box.tolist()]
+            print(f"  {categories[label]:<12} 置信度 {score:.3f}  框 [{x1}, {y1}, {x2}, {y2}]")
