@@ -8,8 +8,12 @@ DeepLabV3 人物分割掩码的叠加结果，可拖动滑块调整置信度阈�
     python src/app.py
 然后浏览器会自动打开本地页面（默认 http://127.0.0.1:7860）。
 """
+import os
 import tempfile
 from pathlib import Path
+
+# 关闭 Gradio 匿名使用统计，避免启动时联网请求造成卡顿或报错
+os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
 
 import gradio as gr
 import torch
@@ -79,7 +83,13 @@ def build_demo():
         )
         with gr.Row():
             with gr.Column():
-                input_image = gr.Image(type="filepath", label="输入时尚图片")
+                input_file = gr.File(
+                    file_types=[".jpg", ".jpeg", ".png", ".bmp", ".webp"],
+                    label="输入时尚图片",
+                )
+                input_preview = gr.Image(
+                    label="原图预览", type="filepath", interactive=False
+                )
                 threshold = gr.Slider(
                     minimum=0.1, maximum=0.95, value=0.7, step=0.05,
                     label="检测置信度阈值",
@@ -91,13 +101,19 @@ def build_demo():
 
         submit.click(
             fn=process,
-            inputs=[input_image, threshold],
+            inputs=[input_file, threshold],
             outputs=[output_image, info],
         )
         threshold.change(
             fn=process,
-            inputs=[input_image, threshold],
+            inputs=[input_file, threshold],
             outputs=[output_image, info],
+        )
+        # 选好文件后，在只读预览区显示原图（不经过任何裁剪交互）
+        input_file.change(
+            fn=lambda path: path,
+            inputs=input_file,
+            outputs=input_preview,
         )
         gr.Markdown(
             "模型：Faster R-CNN（ResNet50-FPN，目标检测）＋ "
