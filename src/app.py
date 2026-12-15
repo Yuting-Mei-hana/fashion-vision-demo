@@ -8,6 +8,9 @@ DeepLabV3 人物分割掩码的叠加结果，可拖动滑块调整置信度阈�
     python src/app.py
 然后浏览器会自动打开本地页面（默认 http://127.0.0.1:7860）。
 """
+import tempfile
+from pathlib import Path
+
 import gradio as gr
 import torch
 from PIL import Image
@@ -23,18 +26,39 @@ SEGMENTER, SEG_CATEGORIES = load_segmenter(DEVICE)
 PERSON_INDEX = SEG_CATEGORIES.index("person")
 FONT = load_font(18)
 
+# 限制输入图片的最长边，与 examples 预处理口径一致；
+# 上传超大分辨率图片时先等比缩小，避免分割模型中间特征图占用过大内存
+MAX_SIDE = 1200
+
+
+def prepare_image(image_path):
+    """打开上传图片，必要时等比缩小，保存为临时文件并返回其路径"""
+    image = Image.open(image_path).convert("RGB")
+    width, height = image.size
+    longest = max(width, height)
+    if longest > MAX_SIDE:
+        scale = MAX_SIDE / longest
+        new_size = (max(1, round(width * scale)), max(1, round(height * scale)))
+        image = image.resize(new_size, Image.LANCZOS)
+    safe_path = Path(tempfile.gettempdir()) / "fashion_app_input.jpg"
+    image.save(safe_path, format="JPEG", quality=92)
+    return safe_path
+
 
 def process(image_path, score_threshold):
     """对上传图片做检测、分割与可视化，返回结果图和检测信息文本"""
     if image_path is None:
         return None, "请先上传一张图片"
 
-    boxes, labels, scores = detect(
-        DETECTOR, image_path, DEVICE, score_threshold=score_threshold
-    )
-    mask = segment(SEGMENTER, image_path, DEVICE)
+    # 先做尺寸保护，防止超大图导致内存暴涨、CPU 长时间满载
+    safe_path = prepare_image(image_path)
 
-    image = Image.open(image_path).convert("RGB")
+    boxes, labels, scores = detect(
+        DETECTOR, safe_path, DEVICE, score_threshold=score_threshold
+    )
+    mask = segment(SEGMENTER, safe_path, DEVICE)
+
+    image = Image.open(safe_path).convert("RGB")
     image = overlay_mask(image, mask, PERSON_INDEX)
     image = draw_boxes(image, boxes, labels, scores, DET_CATEGORIES, FONT)
 
