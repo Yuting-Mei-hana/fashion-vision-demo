@@ -20,3 +20,6 @@ torch_cache/
 # 日志与临时文件
 *.log
 *.tmp
+
+# 文档预览工具生成的临时目录
+.preview/
